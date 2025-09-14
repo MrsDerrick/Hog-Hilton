@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hog Hilton: Hund’s Rule Edition</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f9fafb;
+    }
+    h1 { color: #333; }
+    .hotel {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      grid-gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .orbital {
+      border: 2px solid #555;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+    .orbital h3 { margin: 5px 0; font-size: 14px; }
+    .beds {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+    }
+    .bed {
+      width: 40px;
+      height: 50px;
+      border: 2px dashed #aaa;
+      border-radius: 6px;
+      background: #fefefe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .hog {
+      width: 30px;
+      height: 30px;
+      font-size: 24px;
+      cursor: grab;
+    }
+    #hog-bank {
+      margin: 20px auto;
+      padding: 10px;
+      border: 2px dashed #999;
+      width: 80%;
+      background: #fff;
+      border-radius: 10px;
+    }
+    .tasks {
+      margin-top: 30px;
+      text-align: left;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      background: #fff;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+    }
+    .tasks h2 { text-align: center; color: #444; }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+    }
+    #feedback {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐷 Hog Hilton: Hund’s Rule Edition</h1>
+  <p>Drag and drop hogs into sub-orbitals. Follow Aufbau, Pauli, and Hund’s Rule. Then click <strong>Check Answer</strong>.</p>
+
+  <div id="hog-bank">
+    <p><strong>Hog Bank:</strong> Drag hogs from here →</p>
+  </div>
+
+  <div class="hotel">
+    <div class="orbital" id="1s"><h3>1s</h3><div class="beds"><div class="bed"></div></div></div>
+    <div class="orbital" id="2s"><h3>2s</h3><div class="beds"><div class="bed"></div></div></div>
+    <div class="orbital" id="2p"><h3>2p</h3><div class="beds"><div class="bed"></div><div class="bed"></div><div class="bed"></div></div></div>
+    <div class="orbital" id="3s"><h3>3s</h3><div class="beds"><div class="bed"></div></div></div>
+    <div class="orbital" id="3p"><h3>3p</h3><div class="beds"><div class="bed"></div><div class="bed"></div><div class="bed"></div></div></div>
+    <div class="orbital" id="4s"><h3>4s</h3><div class="beds"><div class="bed"></div></div></div>
+    <div class="orbital" id="3d"><h3>3d</h3><div class="beds"><div class="bed"></div><div class="bed"></div><div class="bed"></div><div class="bed"></div><div class="bed"></div></div></div>
+  </div>
+
+  <div class="tasks">
+    <h2>🎯 Hog Hilton Challenges</h2>
+    <ol>
+      <li><strong>Level 1:</strong> Oxygen (O) → 1s² 2s² 2p⁴</li>
+      <li><strong>Level 2:</strong> Chlorine (Cl) → 1s² 2s² 2p⁶ 3s² 3p⁵</li>
+      <li><strong>Challenge:</strong> Iron (Fe) → [Ar] 4s² 3d⁶</li>
+    </ol>
+    <label for="level">Choose Level:</label>
+    <select id="level">
+      <option value="O">Oxygen</option>
+      <option value="Cl">Chlorine</option>
+      <option value="Fe">Iron</option>
+    </select>
+    <br />
+    <button onclick="checkAnswer()">Check Answer</button>
+    <button onclick="restartGame()">Clear Answers / Restart</button>
+    <div id="feedback"></div>
+  </div>
+
+  <script>
+    let dragged;
+    const hogBank = document.getElementById("hog-bank");
+
+    function makeHog() {
+      const hog = document.createElement("span");
+      hog.textContent = "🐷";
+      hog.className = "hog";
+      hog.setAttribute("draggable", "true");
+      hog.addEventListener("dragstart", (e) => {
+        dragged = e.target;
+      });
+      return hog;
+    }
+
+    function generateHogs(num) {
+      for (let i = 0; i < num; i++) {
+        hogBank.appendChild(makeHog());
+      }
+    }
+    generateHogs(26);
+
+    // Make beds droppable (up to 2 hogs allowed per bed)
+    document.querySelectorAll(".bed").forEach((bed) => {
+      bed.addEventListener("dragover", (e) => e.preventDefault());
+      bed.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (dragged && bed.querySelectorAll(".hog").length < 2) {
+          bed.appendChild(dragged);
+          dragged = null;
+        }
+      });
+    });
+
+    function countElectrons() {
+      const counts = {};
+      document.querySelectorAll(".orbital").forEach((orb) => {
+        const id = orb.id;
+        const beds = orb.querySelectorAll(".bed");
+        counts[id] = Array.from(beds).map((b) => b.querySelectorAll(".hog").length);
+      });
+      return counts;
+    }
+
+    function checkAnswer() {
+      const level = document.getElementById("level").value;
+      const counts = countElectrons();
+      let correct = false;
+
+      if (level === "O") {
+        correct =
+          counts["1s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["2s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["2p"].reduce((a, b) => a + b, 0) === 4 &&
+          checkHundsRule(counts["2p"]);
+      } else if (level === "Cl") {
+        correct =
+          counts["1s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["2s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["2p"].reduce((a, b) => a + b, 0) === 6 &&
+          checkHundsRule(counts["2p"]) &&
+          counts["3s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["3p"].reduce((a, b) => a + b, 0) === 5 &&
+          checkHundsRule(counts["3p"]);
+      } else if (level === "Fe") {
+        correct =
+          counts["1s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["2s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["2p"].reduce((a, b) => a + b, 0) === 6 &&
+          checkHundsRule(counts["2p"]) &&
+          counts["3s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["3p"].reduce((a, b) => a + b, 0) === 6 &&
+          checkHundsRule(counts["3p"]) &&
+          counts["4s"].reduce((a, b) => a + b, 0) === 2 &&
+          counts["3d"].reduce((a, b) => a + b, 0) === 6 &&
+          checkHundsRule(counts["3d"]);
+      }
+
+      document.getElementById("feedback").textContent = correct
+        ? "✅ Correct! Well done."
+        : "❌ Not quite right. Try again!";
+    }
+
+    function checkHundsRule(beds) {
+      let singles = beds.filter((x) => x === 1).length;
+      let doubles = beds.filter((x) => x === 2).length;
+      let empty = beds.filter((x) => x === 0).length;
+      return !(doubles > 0 && empty > 0);
+    }
+
+    function restartGame() {
+      document.querySelectorAll(".hog").forEach(hog => hog.remove());
+      document.getElementById("feedback").textContent = "";
+      generateHogs(26);
+    }
+  </script>
+</body>
+</html>
